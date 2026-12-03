@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro previo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 100%; max-width: 400px; }
+    h2 { margin-top: 0; font-size: 1.3rem; color: #1f2937; }
+    label { display: block; margin-top: 1rem; font-size: 0.9rem; font-weight: 600; color: #374151; }
+    input { width: 100%; padding: 0.7rem; margin-top: 0.35rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+    button { width: 100%; margin-top: 1.5rem; padding: 0.8rem; background: #005a9e; color: #fff; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Paso 1: Registro rápido</h2>
+    <p style="font-size: 0.9rem; color: #4b5563;">Ingresa tus datos para acceder al formulario oficial.</p>
+    <form id="bridgeForm">
+      <label for="nombre">Nombre completo</label>
+      <input type="text" id="nombre" required placeholder="Ej. María Pérez" />
+
+      <label for="correo">Correo electrónico</label>
+      <input type="email" id="correo" required placeholder="Ej. maria@correo.com" />
+
+      <button type="submit" id="btnEnviar">Continuar al formulario</button>
+    </form>
+  </div>
+
+  <script>
+    const POWER_AUTOMATE_URL = "https://default8ca52e2b1d2042749a13bd76eccb81.d1.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/09/workflows/82bcd2abd72f4ea09db61c7918e6597f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=13DXkb2d8cyMxFcD-apFoigEW41c2I2hG-NLRMvD0_0";
+    const FORMS_EXTERNO_URL = "https://forms.cloud.microsoft/pages/responsepage.aspx?id=Ky6ljCAddEKaE7127MuB0Vv0NHCEclhMh-bKepyCBSVUMDJLQzQwMVkwMTdFS0xUQkJXSEZWWE1aTy4u&route=shorturl";
+
+    document.getElementById("bridgeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnEnviar");
+      btn.disabled = true;
+      btn.textContent = "Redirigiendo...";
+
+      const payload = {
+        nombre: document.getElementById("nombre").value.trim(),
+        correo: document.getElementById("correo").value.trim()
+      };
+
+      try {
+        await fetch(POWER_AUTOMATE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Error enviando datos:", err);
+      } finally {
+        window.location.href = FORMS_EXTERNO_URL;
+      }
+    });
+  </script>
+</body>
+</html>
